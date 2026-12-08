@@ -4,6 +4,12 @@ const canonicalUrl = "https://wielkiformat.pl";
 const canonicalPath = (path: string) => `${canonicalUrl}${path}`;
 
 const legacyRedirects = [
+  { source: "/index.php", destination: canonicalPath("/") },
+  { source: "/index.html", destination: canonicalPath("/") },
+  { source: "/klienci", destination: canonicalPath("/o-nas") },
+  { source: "/nasze-projekty", destination: canonicalPath("/galeria") },
+  { source: "/realizacje", destination: canonicalPath("/galeria") },
+  { source: "/o-firmie", destination: canonicalPath("/o-nas") },
   { source: "/reklamy-outdoorowe", destination: canonicalPath("/wynajem") },
   { source: "/reklamy-wolnostojace", destination: canonicalPath("/wynajem") },
   { source: "/reklamy-kierunkowe", destination: canonicalPath("/obsluga-kampanii") },
@@ -16,6 +22,7 @@ const legacyRedirects = [
   { source: "/tablice-reklamowe", destination: canonicalPath("/wynajem") },
   { source: "/home1", destination: canonicalPath("/") },
   { source: "/pomagamy", destination: canonicalPath("/") },
+  { source: "/rozwijamy-sie", destination: canonicalPath("/") },
   { source: "/rozwijamy-si%C4%99", destination: canonicalPath("/") },
   { source: "/dla-grafik%C3%B3w", destination: canonicalPath("/dla-grafikow") },
   { source: "/z%C4%85bki", destination: canonicalPath("/zabki") },
@@ -48,16 +55,22 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   async redirects() {
     return [
+      ...legacyRedirects.map((redirect) => ({
+        ...redirect,
+        statusCode: 301,
+      })),
       {
         source: "/:path*",
         has: [{ type: "host", value: "www.wielkiformat.pl" }],
         destination: `${canonicalUrl}/:path*`,
         statusCode: 301,
       },
-      ...legacyRedirects.map((redirect) => ({
-        ...redirect,
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "45.84.206.3" }],
+        destination: `${canonicalUrl}/:path*`,
         statusCode: 301,
-      })),
+      },
     ];
   },
   // Cache static assets aggressively in production only.

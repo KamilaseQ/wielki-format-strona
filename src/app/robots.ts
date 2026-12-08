@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/api/"],
     },
-    host: "https://wielkiformat.pl",
+    host: "wielkiformat.pl",
     sitemap: "https://wielkiformat.pl/sitemap.xml",
   };
 }

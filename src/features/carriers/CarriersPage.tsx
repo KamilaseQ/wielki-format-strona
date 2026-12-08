@@ -54,10 +54,13 @@ const LeafletMap = dynamic(
 );
 
 interface CarriersPageProps {
-  carriers: Carrier[];
+  initialCarriers?: Carrier[];
 }
 
-export default function CarriersPage({ carriers }: CarriersPageProps) {
+export default function CarriersPage({ initialCarriers }: CarriersPageProps) {
+  const [carriers, setCarriers] = useState<Carrier[]>(initialCarriers ?? []);
+  const [isLoadingCarriers, setIsLoadingCarriers] = useState(!initialCarriers);
+  const [carriersError, setCarriersError] = useState<string | null>(null);
   const { cities, types } = useMemo(
     () => deriveFilterOptions(carriers),
     [carriers]
@@ -81,6 +84,42 @@ export default function CarriersPage({ carriers }: CarriersPageProps) {
   const [viewportReadyForFiltering, setViewportReadyForFiltering] = useState(false);
   const [locateSignal, setLocateSignal] = useState(0);
   const [isDesktopLayout, setIsDesktopLayout] = useState(false);
+
+  useEffect(() => {
+    if (initialCarriers) return;
+
+    const controller = new AbortController();
+
+    async function loadCarrierData() {
+      try {
+        setIsLoadingCarriers(true);
+        setCarriersError(null);
+
+        const response = await fetch("/carriers-data", {
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error(`Carrier data request failed with ${response.status}`);
+        }
+
+        const payload = (await response.json()) as { carriers?: Carrier[] };
+        setCarriers(payload.carriers ?? []);
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        console.error(error);
+        setCarriersError("Nie udało się załadować bazy nośników.");
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoadingCarriers(false);
+        }
+      }
+    }
+
+    loadCarrierData();
+
+    return () => controller.abort();
+  }, [initialCarriers]);
 
   useEffect(() => {
     const timeout = setTimeout(() => setDebouncedQuery(query), 220);
@@ -252,7 +291,7 @@ export default function CarriersPage({ carriers }: CarriersPageProps) {
               Wyszukaj lokalizację, format albo klasę.
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground lg:hidden">
-              {filtered.length} wyników
+              {isLoadingCarriers ? "Ładowanie..." : `${filtered.length} wyników`}
             </p>
           </div>
 
@@ -282,12 +321,12 @@ export default function CarriersPage({ carriers }: CarriersPageProps) {
 
           <div className="hidden items-center gap-2 rounded-lg border border-border bg-secondary/45 px-3 h-10 text-sm lg:flex">
             <span className="font-heading font-bold tabular-nums text-foreground">
-              {filtered.length}
+              {isLoadingCarriers ? "..." : filtered.length}
             </span>
             <span className="text-muted-foreground">nośników</span>
             <span className="text-muted-foreground/50">/</span>
             <span className="font-heading font-bold tabular-nums text-primary">
-              {cityCount}
+              {isLoadingCarriers ? "..." : cityCount}
             </span>
             <span className="text-muted-foreground">miast</span>
           </div>
@@ -367,7 +406,11 @@ export default function CarriersPage({ carriers }: CarriersPageProps) {
                 onLoadMore={() => setVisibleCount((current) => current + LIST_PAGE_SIZE)}
                 onSelect={handleSelectCarrier}
                 selectedId={null}
-                subtitle={`${filtered.length} wyników, ${cityCount} miast, ${typeCount} klasy.`}
+                subtitle={
+                  isLoadingCarriers
+                    ? "Ładowanie bazy nośników..."
+                    : `${filtered.length} wyników, ${cityCount} miast, ${typeCount} klasy.`
+                }
               />
             )}
           </AnimatePresence>
@@ -393,11 +436,13 @@ export default function CarriersPage({ carriers }: CarriersPageProps) {
               <div className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 shrink-0 text-primary" />
                 <span className="font-heading text-sm font-bold text-foreground">
-                  {filtered.length} nośników
+                  {isLoadingCarriers ? "Ładowanie nośników" : `${filtered.length} nośników`}
                 </span>
-                <span className="hidden text-xs text-muted-foreground sm:inline">
-                  w {cityCount} miastach
-                </span>
+                {!isLoadingCarriers && (
+                  <span className="hidden text-xs text-muted-foreground sm:inline">
+                    w {cityCount} miastach
+                  </span>
+                )}
               </div>
               {(hiddenMarkerCount > 0 || clusterMarkerCount > 0) && (
                 <div className="mt-0.5 text-[11px] text-muted-foreground">
@@ -438,7 +483,43 @@ export default function CarriersPage({ carriers }: CarriersPageProps) {
               </div>
             </div>
 
-            {filtered.length === 0 && (
+            {isLoadingCarriers && (
+              <div className="absolute inset-0 z-[1000] flex items-center justify-center bg-background/70 p-6 backdrop-blur-sm">
+                <div className="max-w-xs text-center">
+                  <div className="mx-auto mb-3 h-10 w-10 animate-spin rounded-full border-2 border-primary/30 border-t-primary" />
+                  <p className="mb-1 font-heading text-base font-semibold text-foreground">
+                    Ładowanie nośników
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    Pobieramy aktualną bazę lokalizacji.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {!isLoadingCarriers && carriersError && (
+              <div className="absolute inset-0 z-[1000] flex items-center justify-center bg-background/70 p-6 backdrop-blur-sm">
+                <div className="max-w-xs text-center">
+                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-lg border border-primary/20 bg-primary/10">
+                    <Search className="h-5 w-5 text-primary" />
+                  </div>
+                  <p className="mb-1 font-heading text-base font-semibold text-foreground">
+                    Nie udało się wczytać mapy
+                  </p>
+                  <p className="mb-4 text-sm text-muted-foreground">
+                    Odśwież stronę albo skontaktuj się z nami bezpośrednio.
+                  </p>
+                  <Link
+                    href="/kontakt"
+                    className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                  >
+                    Przejdź do kontaktu
+                  </Link>
+                </div>
+              </div>
+            )}
+
+            {!isLoadingCarriers && !carriersError && filtered.length === 0 && (
               <div className="absolute inset-0 z-[1000] flex items-center justify-center bg-background/70 p-6 backdrop-blur-sm">
                 <div className="max-w-xs text-center">
                   <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-lg border border-primary/20 bg-primary/10">
@@ -471,7 +552,9 @@ export default function CarriersPage({ carriers }: CarriersPageProps) {
                 <div className="mt-0.5 truncate text-xs text-muted-foreground">
                   {selected
                     ? `${selected.city}, ${selected.address}`
-                    : `${Math.min(visibleCarriers.length, mapListSource.length)} z ${mapListSource.length} wyników`}
+                    : isLoadingCarriers
+                      ? "Ładowanie wyników"
+                      : `${Math.min(visibleCarriers.length, mapListSource.length)} z ${mapListSource.length} wyników`}
                 </div>
               </div>
               {!selected && (

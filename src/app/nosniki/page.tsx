@@ -1,11 +1,6 @@
 import type { Metadata } from "next";
-import { promises as fs } from "node:fs";
-import path from "node:path";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import CarriersPage from "@/features/carriers/CarriersPage";
-import { parseBillboardsXml, type Carrier } from "@/features/carriers/data";
-import { publishCarriersWithTrafficEstimates } from "@/features/carriers/traffic-estimates";
-import { readCarriersXml } from "@/features/carriers/xml-loader";
 import { cities } from "@/lib/cities";
 
 const realMetadata: Metadata = {
@@ -34,32 +29,6 @@ const realMetadata: Metadata = {
 
 export const metadata: Metadata = realMetadata;
 
-async function loadCarriers(): Promise<Carrier[]> {
-  const carriers = publishCarriersWithTrafficEstimates(
-    parseBillboardsXml(await readCarriersXml())
-  );
-
-  return Promise.all(
-    carriers.map(async (carrier) => {
-      if (!carrier.image || /^(https?:|data:|blob:)/i.test(carrier.image)) {
-        return carrier;
-      }
-
-      const relativeImagePath = carrier.image
-        .replace(/^\/+/, "")
-        .replace(/^public[\\/]/, "");
-      const imagePath = path.join(process.cwd(), "public", relativeImagePath);
-
-      try {
-        await fs.access(imagePath);
-        return carrier;
-      } catch {
-        return { ...carrier, image: null };
-      }
-    })
-  );
-}
-
 const breadcrumbJsonLd = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
@@ -81,8 +50,7 @@ const cityListJsonLd = {
   })),
 };
 
-export default async function Page() {
-  const carriers = await loadCarriers();
+export default function Page() {
   return (
     <ThemeProvider>
       <script
@@ -93,7 +61,7 @@ export default async function Page() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(cityListJsonLd) }}
       />
-      <CarriersPage carriers={carriers} />
+      <CarriersPage />
     </ThemeProvider>
   );
 }

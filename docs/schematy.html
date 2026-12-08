@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4 landscape; margin: 10mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Segoe UI, Arial, sans-serif; margin: 0; color: #1e293b; }
+  .page { page-break-inside: avoid; text-align: center; }
+  .page + .page { page-break-before: always; }
+  h2 { font-size: 18px; margin: 0 0 2px; }
+  p.cap { font-size: 12px; color: #475569; margin: 0 0 8px; }
+  .mermaid { width: 100%; text-align: center; }
+  .mermaid svg { max-width: 100%; max-height: 168mm; height: auto !important; }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <h2>1. Proces krok po kroku</h2>
+  <p class="cap">Klient sam obsluguje sie na stronie (B-G); Pani Malgosia tylko weryfikuje i tworzy zlecenie, dalej automat po staremu.</p>
+  <div class="mermaid">
+flowchart TB
+    A1["Klient DZWONI do Pani Malgosi<br/>-&gt; proszę wejść na naszą stronę"]:::malgosia
+    A2["Klient SAM ZNAJDUJE stronę internetową<br/>(np. z Google / reklamy) — bez telefonu"]:::klient
+    B["STRONA pokazuje nośniki + terminy z BAZY STRONY"]:::www
+    C["Klient wybiera TERMIN wynajmu"]:::klient
+    D["STRONA pokazuje TYLKO nośniki dostępne w tym terminie"]:::www
+    E["Klient dodaje nośniki do koszyka"]:::klient
+    F["Klient podaje imię, telefon, e-mail"]:::klient
+    G["Klient klika WYŚLIJ CHĘĆ REZERWACJI"]:::klient
+    subgraph ROWN["Dzieje sie ROWNOCZESNIE"]
+        direction TB
+        H1["Pani Malgosia dostaje mail z lista nosnikow"]:::malgosia
+        H2["Klient dostaje potwierdzenie: rezerwacja procesowana"]:::klient
+        H3["Dane klienta zapisuja sie w bazie strony"]:::bazastrony
+        H4["OPCJONALNIE: auto-odsyl do glownej bazy"]:::bazastrony
+    end
+    I["Pani Malgosia: szybka weryfikacja i tworzenie zlecenia w systemie"]:::malgosia
+    KON["Dalej reszta zautomatyzowana po staremu"]:::poza
+    A1 --> B
+    A2 --> B
+    B --> C --> D --> E --> F --> G --> ROWN --> I --> KON
+    classDef malgosia fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6;
+    classDef klient fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#166534;
+    classDef www fill:#ffedd5,stroke:#f97316,stroke-width:3px,color:#9a3412;
+    classDef bazastrony fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#9d174d;
+    classDef poza fill:#f1f5f9,stroke:#94a3b8,stroke-width:1px,color:#475569,stroke-dasharray:5 5;
+  </div>
+</div>
+
+<div class="page">
+  <h2>2. Przeplyw danych</h2>
+  <p class="cap">Glowna baza zasila webserwisem baze strony; strona czyta z wlasnej kopii. Na strzalkach: co idzie, a co NIE.</p>
+  <div class="mermaid">
+flowchart LR
+    BDP[("GLOWNA BAZA<br/>(Patryk)")]:::baza
+    BDS[("BAZA STRONY<br/>kopia nosnikow + leady")]:::bazastrony
+    WWW["STRONA"]:::www
+    MG["PANI MALGOSIA"]:::malgosia
+    KL["KLIENT"]:::klient
+    BDP ==>|"1) WEBSERWIS, w dol, tylko ODCZYT — IDA:<br/>billboard + CENA + linki do zdjec + terminy<br/>NIE: klienci, umowy, FV, koszty wewn."| BDS
+    BDS ==>|"2) strona CZYTA z wlasnej bazy"| WWW
+    WWW ==>|"3) ZAPIS leada: imie, telefon, mail, koszyk, termin"| BDS
+    BDS -.->|"4) OPC. w gore: odsyl LEADOW"| BDP
+    BDS -.->|"4b) OPC. w gore: NOWE NOSNIKI dodane u nas<br/>(konieczny odsyl do bazy Patryka)"| BDP
+    WWW -->|"5) mail: lista nosnikow"| MG
+    WWW -->|"6) potwierdzenie do klienta"| KL
+    classDef baza fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a;
+    classDef www fill:#ffedd5,stroke:#f97316,stroke-width:3px,color:#9a3412;
+    classDef bazastrony fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#9d174d;
+    classDef malgosia fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6;
+    classDef klient fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#166534;
+  </div>
+</div>
+
+<div class="page">
+  <h2>3. Co trzyma ktora baza</h2>
+  <p class="cap">Patryk = magazyn prawdy (wszystko). Do kopii schodza tylko [TAK]; reszta [NIE] zostaje u Patryka.</p>
+  <div class="mermaid">
+flowchart LR
+    BDP[("GLOWNA BAZA — PATRYK<br/>------------<br/>NOSNIKI: lokalizacja, opis, wymiary, zdjecia [TAK]<br/>CENA nosnika [TAK]<br/>REZERWACJE / TERMINY [TAK]<br/>KLIENCI [NIE]<br/>ZLECENIA [NIE]<br/>UMOWY / FV [NIE] (?)")]:::baza
+    BDS[("BAZA STRONY — NASZA KOPIA<br/>------------<br/>kopia nosnikow: billboard, cena, zdjecia, terminy<br/>OPC. nowe nosniki dodane u nas<br/>LEADY: imie, telefon, mail, koszyk, termin")]:::bazastrony
+    BDP ==>|"1) webserwis, w dol, ODCZYT<br/>billboard + cena + zdjecia + terminy [TAK]<br/>[NIE] klienci, zlecenia, umowy, FV"| BDS
+    BDS -.->|"4) OPC. w gore: leady<br/>+ nowe nosniki dodane u nas"| BDP
+    classDef baza fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a;
+    classDef bazastrony fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#9d174d;
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'loose', flowchart: { htmlLabels: true } });
+  mermaid.run().then(function(){ document.title = 'READY'; });
+</script>
+</body>
+</html>

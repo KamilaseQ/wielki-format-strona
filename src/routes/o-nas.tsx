@@ -16,7 +16,7 @@ export default function AboutPage() {
       <section className="relative py-20 md:py-28 overflow-hidden">
         <div className="absolute inset-0">
           <Image
-            src="/images/generated/campaign-planning-office.png"
+            src="/images/generated/campaign-planning-office.webp"
             alt="Biuro firmy Billboard - planowanie kampanii reklamowych"
             fill
             sizes="100vw"

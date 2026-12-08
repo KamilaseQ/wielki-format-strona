@@ -29,7 +29,7 @@ const flowSteps = [
     desc: "Przygotowujemy projekt plakatu dopasowany do formatu nośnika. Dbamy o czytelność z dystansu i&nbsp;zgodność z&nbsp;Twoim brandem.",
     deliverable: "Plik gotowy do druku",
     eta: "2-3 dni",
-    img: "/images/generated/design-process.png",
+    img: "/images/generated/design-process.webp",
   },
   {
     icon: Printer,
@@ -38,7 +38,7 @@ const flowSteps = [
     desc: "Druk UV i&nbsp;solwentowy na materiałach odpornych na warunki atmosferyczne. Kolory wierne projektowi przez cały okres ekspozycji.",
     deliverable: "Wydrukowane plakaty",
     eta: "1-2 dni",
-    img: "/images/generated/print-workshop-card.png",
+    img: "/images/generated/print-workshop-card.webp",
   },
   {
     icon: Truck,
@@ -47,7 +47,7 @@ const flowSteps = [
     desc: "Zajmiemy się dostarczeniem materiałów na miejsce montażu. Ty nie musisz koordynować nic, co jest poza Twoim biurem.",
     deliverable: "Plakaty na miejscu montażu",
     eta: "1 dzień",
-    img: "/images/generated/logistics-process.png",
+    img: "/images/generated/logistics-process.webp",
   },
   {
     icon: Wrench,
@@ -56,7 +56,7 @@ const flowSteps = [
     desc: "Sprawny, profesjonalny montaż przez nasze ekipy w&nbsp;województwie mazowieckim. Realizujemy montaże terminowo i&nbsp;bez chaosu.",
     deliverable: "Aktywna kampania",
     eta: "1-3 dni",
-    img: "/images/generated/billboard-installation-card.png",
+    img: "/images/generated/billboard-installation-card.webp",
   },
   {
     icon: Camera,
@@ -65,7 +65,7 @@ const flowSteps = [
     desc: "Po montażu wysyłamy automatycznie zdjęcia każdego nośnika z&nbsp;Twoją reklamą - potwierdzenie realizacji prosto do skrzynki.",
     deliverable: "Raport foto w mailu",
     eta: "auto",
-    img: "/images/generated/documentation-process.png",
+    img: "/images/generated/documentation-process.webp",
   },
   {
     icon: FileCheck,
@@ -74,7 +74,7 @@ const flowSteps = [
     desc: "Po zakończeniu kampanii demontujemy plakat i&nbsp;zaklejamy nośnik na czysto. Wszystko w&nbsp;ramach usługi - bez doliczanych opłat.",
     deliverable: "Czysty nośnik, zamknięta kampania",
     eta: "1-2 dni",
-    img: "/images/generated/cleanup-process.png",
+    img: "/images/generated/cleanup-process.webp",
   },
 ];
 
@@ -84,7 +84,7 @@ export default function CampaignServicePage() {
       <section className="relative py-20 md:py-28 overflow-hidden">
         <div className="absolute inset-0">
           <Image
-            src="/images/generated/production-hero.png"
+            src="/images/generated/production-hero.webp"
             alt="Profesjonalny druk wielkoformatowy - obsługa kampanii"
             fill
             sizes="100vw"
@@ -201,7 +201,7 @@ export default function CampaignServicePage() {
           </Reveal>
           <Reveal delay={0.1}>
             <BeforeAfterSlider
-              beforeImage="/images/generated/bez_nosnika.png"
+              beforeImage="/images/generated/bez_nosnika.webp"
               afterImage="/images/generated/z_nosnikiem.jpg"
               beforeLabel="Pusty nośnik"
               afterLabel="Z reklamą"

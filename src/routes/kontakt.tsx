@@ -19,7 +19,7 @@ export default function ContactPage() {
       <section className="relative py-20 md:py-28 overflow-hidden">
         <div className="absolute inset-0">
           <Image
-            src="/images/generated/campaign-planning-office.png"
+            src="/images/generated/campaign-planning-office.webp"
             alt="Biuro planowania kampanii outdoorowej - kontakt z firmą"
             fill
             sizes="100vw"
